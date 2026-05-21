@@ -5,6 +5,7 @@ export function getPrompt(model: OcrModel): string {
   const modelPromptMap: Record<OcrModel, string | undefined> = {
     openai: process.env.OCR_PROMPT_OPENAI,
     gemini: process.env.OCR_PROMPT_GEMINI,
+    gemini3: process.env.OCR_PROMPT_GEMINI3,
     claude: process.env.OCR_PROMPT_CLAUDE,
     qwen: process.env.OCR_PROMPT_QWEN
   };
@@ -18,6 +19,10 @@ export function getPrompt(model: OcrModel): string {
 
 function buildOcrPrompt(model: OcrModel): string {
   const outputMode = getProviderOutputMode(model);
+
+  if (model === "gemini3") {
+    return buildGemini35FlashOcrPrompt(outputMode);
+  }
 
   if (outputMode === "layout_only") {
     return [
@@ -81,4 +86,9 @@ function buildOcrPrompt(model: OcrModel): string {
   }
 
   return commonLines.join("\n");
+}
+
+function buildGemini35FlashOcrPrompt(outputMode: "layout_only" | "layout_with_structured"): string {
+  void outputMode;
+  return `OCR処理してください。すべて読み取ってください。文字については要約せず、読み取れたものをそのまま出力してください。`;
 }

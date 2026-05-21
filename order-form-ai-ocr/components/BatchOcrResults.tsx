@@ -1,5 +1,6 @@
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
 import { OcrResultPanel } from "@/components/OcrResultPanel";
+import { TokenUsageCard } from "@/components/TokenUsageCard";
 import { OCR_MODELS, type BatchOcrModelResult } from "@/types/ocr";
 
 type Props = {
@@ -28,6 +29,11 @@ export function BatchOcrResults({ results, pendingModels }: Props) {
             </div>
             {result.result ? <ConfidenceBadge confidence={result.result.confidence} /> : null}
           </div>
+          {result.result?.tokenUsage ? (
+            <div className="mt-4">
+              <TokenUsageCard usage={result.result.tokenUsage} />
+            </div>
+          ) : null}
           {result.error ? (
             <p className="mt-4 text-sm text-red-700">{result.error}</p>
           ) : null}

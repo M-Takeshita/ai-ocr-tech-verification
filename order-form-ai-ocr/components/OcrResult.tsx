@@ -1,5 +1,6 @@
 import { ConfidenceBadge } from "@/components/ConfidenceBadge";
 import { OcrResultPanel } from "@/components/OcrResultPanel";
+import { TokenUsageCard } from "@/components/TokenUsageCard";
 import type { OcrResult as OcrResultType } from "@/types/ocr";
 
 type Props = {
@@ -18,7 +19,12 @@ export function OcrResult({ result, error, loading = false }: Props) {
       {error ? <p className="mt-4 text-sm text-red-700">{error}</p> : null}
       {result ? (
         <div className="mt-4 space-y-5">
-          <ConfidenceBadge confidence={result.confidence} />
+          <div className="flex flex-wrap items-start gap-3">
+            <ConfidenceBadge confidence={result.confidence} />
+            <div className="min-w-[280px] flex-1">
+              <TokenUsageCard usage={result.tokenUsage} />
+            </div>
+          </div>
           {result.notes ? (
             <div>
               <p className="text-sm font-medium text-slate-700">補足情報</p>

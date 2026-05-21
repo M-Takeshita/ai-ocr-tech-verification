@@ -1,6 +1,7 @@
 import { createProviderError } from "@/lib/ocr/control";
 import { logOcrError, logOcrRequest, logOcrResponse } from "@/lib/ocr/log";
 import { parseOcrJson } from "@/lib/ocr/shared";
+import { normalizeClaudeTokenUsage } from "@/lib/ocr/usage";
 import type { OcrResult } from "@/types/ocr";
 
 function dataUrlToClaudeImage(dataUrl: string) {
@@ -91,9 +92,21 @@ export async function runClaudeOcr(params: {
 
     const json = responsePayload as {
       content?: Array<{ type: string; text?: string }>;
+      usage?: unknown;
     };
     const text = json.content?.map((item) => item.text || "").join("") || "";
-    return parseOcrJson(text);
+    return {
+      ...parseOcrJson(text),
+      provider: "claude",
+      model,
+      rawResponse: {
+        status: response.status,
+        ok: response.ok,
+        body: responsePayload
+      },
+      usage: json.usage,
+      tokenUsage: normalizeClaudeTokenUsage(json.usage)
+    };
   } catch (error) {
     logOcrError("claude", error);
     throw error;

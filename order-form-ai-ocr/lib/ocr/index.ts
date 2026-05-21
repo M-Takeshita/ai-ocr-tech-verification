@@ -1,7 +1,7 @@
 import { getProviderMaxTokens, runWithProviderControl } from "@/lib/ocr/control";
+import { getGeminiModel, runGeminiOcr } from "@/lib/ocr/gemini";
 import { getPrompt } from "@/lib/prompt";
 import { runClaudeOcr } from "@/lib/ocr/claude";
-import { runGeminiOcr } from "@/lib/ocr/gemini";
 import { runOpenAiOcr } from "@/lib/ocr/openai";
 import { runQwenOcr } from "@/lib/ocr/qwen";
 import type { OcrModel, OcrResult } from "@/types/ocr";
@@ -9,6 +9,11 @@ import type { OcrModel, OcrResult } from "@/types/ocr";
 export async function runOcr(params: {
   model: OcrModel;
   previewImages: string[];
+  sourceFile?: {
+    fileName: string;
+    fileType: string;
+    dataUrl: string;
+  };
 }): Promise<OcrResult> {
   const prompt = getPrompt(params.model);
   const maxTokens = getProviderMaxTokens(params.model);
@@ -21,7 +26,14 @@ export async function runOcr(params: {
         case "openai":
           return runOpenAiOcr({ previewImages: params.previewImages, prompt, maxTokens });
         case "gemini":
-          return runGeminiOcr({ previewImages: params.previewImages, prompt, maxTokens });
+        case "gemini3":
+          return runGeminiOcr({
+            provider: params.model,
+            previewImages: params.previewImages,
+            sourceFile: params.sourceFile,
+            prompt,
+            maxTokens
+          });
         case "claude":
           return runClaudeOcr({ previewImages: params.previewImages, prompt, maxTokens });
         case "qwen":
@@ -40,7 +52,8 @@ function resolveProviderModel(provider: OcrModel): string {
     case "openai":
       return process.env.OPENAI_MODEL || "gpt-4.1-mini";
     case "gemini":
-      return process.env.GEMINI_MODEL || "gemini-2.5-flash";
+    case "gemini3":
+      return getGeminiModel(provider);
     case "claude":
       return process.env.CLAUDE_MODEL || "claude-sonnet-4-20250514";
     case "qwen":

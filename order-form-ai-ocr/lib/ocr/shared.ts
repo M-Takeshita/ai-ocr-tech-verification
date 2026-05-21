@@ -20,8 +20,19 @@ const ocrResultSchema = z.object({
   unreadableParts: z.array(z.string()).optional(),
   rawResponse: z.unknown().optional(),
   usage: z.unknown().optional(),
+  tokenUsage: z
+    .object({
+      inputTokens: z.number(),
+      outputTokens: z.number(),
+      totalTokens: z.number(),
+      cachedTokens: z.number().optional(),
+      reasoningTokens: z.number().optional(),
+      imageTokens: z.number().optional(),
+      source: z.literal("api")
+    })
+    .optional(),
   warnings: z.array(z.string()).optional(),
-  provider: z.enum(["openai", "gemini", "claude", "qwen"]).optional(),
+  provider: z.enum(["openai", "gemini", "gemini3", "claude", "qwen"]).optional(),
   model: z.string().optional(),
   structured: z
     .object({

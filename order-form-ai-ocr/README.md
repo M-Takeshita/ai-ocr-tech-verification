@@ -16,7 +16,7 @@ npm run dev
 - 個別比較モード
 - 一括比較モード
 - PDF のページ展開とプレビュー
-- OpenAI / Gemini / Claude / Qwen の切り替え
+- OpenAI / Gemini / Gemini 3 / Claude / Qwen の切り替え
 - モデル別プロンプトの `.env` 管理
 - 一括比較時の `Promise.allSettled` による部分失敗許容
 
@@ -24,4 +24,5 @@ npm run dev
 
 - PDF はクライアント側でページ画像へ展開して API に渡します。
 - `QWEN_BASE_URL` は OpenAI 互換 API のエンドポイントを想定しています。
-- 各 AI API のリクエスト・レスポンス・エラーはサーバーログへ JSON 形式で出力されます。
+- `OCR_LOG_API_REQUEST=false` で APIRequest ログを抑止できます。
+- `OCR_LOG_API_RESPONSE=true` の間は API Response / Error ログをサーバーログへ JSON 形式で出力します。

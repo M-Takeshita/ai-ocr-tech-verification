@@ -4,6 +4,7 @@ export const DEFAULT_SINGLE_MODEL: OcrModel = "openai";
 export const DEFAULT_BATCH_MODELS: OcrModel[] = [
   "openai",
   "gemini",
+  "gemini3",
   "claude",
   "qwen"
 ];

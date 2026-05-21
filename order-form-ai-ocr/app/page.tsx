@@ -9,7 +9,7 @@ import { ModeSelector } from "@/components/ModeSelector";
 import { OcrResult } from "@/components/OcrResult";
 import { SingleModelSelector } from "@/components/SingleModelSelector";
 import { DEFAULT_BATCH_MODELS, DEFAULT_SINGLE_MODEL } from "@/lib/constants";
-import { createPreviewPages } from "@/lib/client/pdf";
+import { createPreviewPages, fileToDataUrl } from "@/lib/client/pdf";
 import type {
   BatchOcrApiResponse,
   BatchOcrModelResult,
@@ -24,7 +24,9 @@ import type {
 type UploadItem = {
   id: string;
   file: File;
+  sourceFileDataUrl: string;
   previewPages: OcrPreviewPage[];
+  selectedPageNumbers: number[];
   status: "idle" | "processing" | "completed" | "error";
   singleResult?: OcrResultType;
   batchResults?: BatchOcrModelResult[];
@@ -49,12 +51,18 @@ export default function HomePage() {
     setError(null);
 
     const nextItems = await Promise.all(
-      files.map(async (file) => ({
-        id: createItemId(file),
-        file,
-        previewPages: await createPreviewPages(file),
-        status: "idle" as const
-      }))
+      files.map(async (file) => {
+        const previewPages = await createPreviewPages(file);
+
+        return {
+          id: createItemId(file),
+          file,
+          sourceFileDataUrl: await fileToDataUrl(file),
+          previewPages,
+          selectedPageNumbers: previewPages.map((page) => page.pageNumber),
+          status: "idle" as const
+        };
+      })
     );
 
     setItems((current) => {
@@ -69,6 +77,47 @@ export default function HomePage() {
       current.includes(model)
         ? current.filter((item) => item !== model)
         : [...current, model]
+    );
+  }
+
+  function toggleSelectedPage(itemId: string, pageNumber: number) {
+    setItems((current) =>
+      current.map((item) =>
+        item.id === itemId
+          ? {
+              ...item,
+              selectedPageNumbers: item.selectedPageNumbers.includes(pageNumber)
+                ? item.selectedPageNumbers.filter((value) => value !== pageNumber)
+                : [...item.selectedPageNumbers, pageNumber].sort((a, b) => a - b)
+            }
+          : item
+      )
+    );
+  }
+
+  function selectAllPages(itemId: string) {
+    setItems((current) =>
+      current.map((item) =>
+        item.id === itemId
+          ? {
+              ...item,
+              selectedPageNumbers: item.previewPages.map((page) => page.pageNumber)
+            }
+          : item
+      )
+    );
+  }
+
+  function clearPageSelection(itemId: string) {
+    setItems((current) =>
+      current.map((item) =>
+        item.id === itemId
+          ? {
+              ...item,
+              selectedPageNumbers: []
+            }
+          : item
+      )
     );
   }
 
@@ -88,6 +137,13 @@ export default function HomePage() {
       return;
     }
 
+    const itemWithoutSelectedPages = items.find((item) => item.selectedPageNumbers.length === 0);
+    if (itemWithoutSelectedPages) {
+      setError(`OCR対象ページを選択してください: ${itemWithoutSelectedPages.file.name}`);
+      setSelectedItemId(itemWithoutSelectedPages.id);
+      return;
+    }
+
     setLoading(true);
     setError(null);
     setItems((current) =>
@@ -101,6 +157,8 @@ export default function HomePage() {
     );
 
     for (const item of items) {
+      const selectedPreviewPages = getSelectedPreviewPages(item);
+
       setItems((current) =>
         current.map((currentItem) =>
           currentItem.id === item.id
@@ -116,7 +174,10 @@ export default function HomePage() {
           mode,
           model: mode === "single" ? singleModel : undefined,
           models: mode === "batch" ? batchModels : undefined,
-          previewPages: item.previewPages
+          sourceFileDataUrl: item.sourceFileDataUrl,
+          selectedPageNumbers: item.selectedPageNumbers,
+          totalPageCount: item.previewPages.length,
+          previewPages: selectedPreviewPages
         });
 
         if (json.mode === "single") {
@@ -282,7 +343,7 @@ export default function HomePage() {
                       <div>
                         <p className="text-sm font-semibold text-slate-900">{item.file.name}</p>
                         <p className="mt-1 text-xs text-slate-500">
-                          {item.previewPages.length}ページ
+                          {item.previewPages.length}ページ / OCR対象 {item.selectedPageNumbers.length}ページ
                         </p>
                       </div>
                       <span className={`rounded-full px-3 py-1 text-xs font-medium ${statusTone(item.status)}`}>
@@ -364,7 +425,26 @@ export default function HomePage() {
             )}
           </div>
 
-          <FilePreview pages={selectedItem?.previewPages || []} />
+          <FilePreview
+            disabled={loading}
+            onClearPageSelection={() => {
+              if (selectedItem) {
+                clearPageSelection(selectedItem.id);
+              }
+            }}
+            onSelectAllPages={() => {
+              if (selectedItem) {
+                selectAllPages(selectedItem.id);
+              }
+            }}
+            onTogglePage={(pageNumber) => {
+              if (selectedItem) {
+                toggleSelectedPage(selectedItem.id, pageNumber);
+              }
+            }}
+            pages={selectedItem?.previewPages || []}
+            selectedPageNumbers={selectedItem?.selectedPageNumbers || []}
+          />
         </div>
       </section>
     </main>
@@ -377,6 +457,9 @@ async function executeOcrRequest(payload: {
   mode: OcrMode;
   model?: OcrModel;
   models?: OcrModel[];
+  sourceFileDataUrl?: string;
+  selectedPageNumbers?: number[];
+  totalPageCount?: number;
   previewPages: OcrPreviewPage[];
 }): Promise<OcrApiResponse> {
   const controller = new AbortController();
@@ -483,6 +566,11 @@ function dedupeItems(items: UploadItem[]): UploadItem[] {
     map.set(item.id, item);
   }
   return Array.from(map.values());
+}
+
+function getSelectedPreviewPages(item: UploadItem): OcrPreviewPage[] {
+  const selectedPageSet = new Set(item.selectedPageNumbers);
+  return item.previewPages.filter((page) => selectedPageSet.has(page.pageNumber));
 }
 
 function statusLabel(status: UploadItem["status"]): string {

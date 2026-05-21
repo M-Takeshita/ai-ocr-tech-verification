@@ -28,6 +28,7 @@ const globalLimit = createLimiter(getPositiveNumber(process.env.OCR_GLOBAL_CONCU
 const providerLimits: Record<OcrModel, ReturnType<typeof createLimiter>> = {
   openai: createLimiter(getPositiveNumber(process.env.OPENAI_CONCURRENCY, 2)),
   gemini: createLimiter(getPositiveNumber(process.env.GEMINI_CONCURRENCY, 2)),
+  gemini3: createLimiter(getPositiveNumber(process.env.GEMINI3_CONCURRENCY, 1)),
   claude: createLimiter(getPositiveNumber(process.env.CLAUDE_CONCURRENCY, 1)),
   qwen: createLimiter(getPositiveNumber(process.env.QWEN_CONCURRENCY, 1))
 };
@@ -74,6 +75,8 @@ export function getProviderMaxTokens(provider: OcrModel): number {
       return getPositiveNumber(process.env.CLAUDE_MAX_TOKENS, 1200);
     case "openai":
       return getPositiveNumber(process.env.OPENAI_MAX_OUTPUT_TOKENS, 1500);
+    case "gemini3":
+      return getPositiveNumber(process.env.GEMINI3_MAX_OUTPUT_TOKENS, 1200);
     case "gemini":
       return getPositiveNumber(process.env.GEMINI_MAX_OUTPUT_TOKENS, 1500);
     case "qwen":
@@ -87,6 +90,8 @@ export function getProviderOutputMode(provider: OcrModel): OutputMode {
       return normalizeOutputMode(process.env.CLAUDE_OUTPUT_MODE);
     case "openai":
       return normalizeOutputMode(process.env.OPENAI_OUTPUT_MODE);
+    case "gemini3":
+      return normalizeOutputMode(process.env.GEMINI3_OUTPUT_MODE);
     case "gemini":
       return normalizeOutputMode(process.env.GEMINI_OUTPUT_MODE);
     case "qwen":
@@ -100,6 +105,8 @@ export function getProviderConcurrency(provider: OcrModel): number {
       return getPositiveNumber(process.env.CLAUDE_CONCURRENCY, 1);
     case "openai":
       return getPositiveNumber(process.env.OPENAI_CONCURRENCY, 2);
+    case "gemini3":
+      return getPositiveNumber(process.env.GEMINI3_CONCURRENCY, 1);
     case "gemini":
       return getPositiveNumber(process.env.GEMINI_CONCURRENCY, 2);
     case "qwen":
@@ -252,6 +259,12 @@ function getProviderRetryOptions(provider: OcrModel): RetryOptions {
         provider,
         maxRetries: getNonNegativeNumber(process.env.OPENAI_RETRY_MAX, 3),
         baseDelayMs: getPositiveNumber(process.env.OPENAI_RETRY_BASE_DELAY_MS, 10000)
+      };
+    case "gemini3":
+      return {
+        provider,
+        maxRetries: getNonNegativeNumber(process.env.GEMINI3_RETRY_MAX, 5),
+        baseDelayMs: getPositiveNumber(process.env.GEMINI3_RETRY_BASE_DELAY_MS, 30000)
       };
     case "gemini":
       return {

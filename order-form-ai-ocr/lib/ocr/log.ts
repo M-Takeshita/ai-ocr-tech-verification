@@ -19,10 +19,18 @@ export function logOcrEvent(level: LogLevel, provider: string, event: string, pa
 }
 
 export function logOcrRequest(provider: string, payload: unknown) {
+  if (!isLoggingEnabled("OCR_LOG_API_REQUEST", false)) {
+    return;
+  }
+
   logOcrEvent("info", provider, "request", payload);
 }
 
 export function logOcrResponse(provider: string, payload: unknown) {
+  if (!isLoggingEnabled("OCR_LOG_API_RESPONSE", true)) {
+    return;
+  }
+
   logOcrEvent("info", provider, "response", payload);
 }
 
@@ -70,4 +78,14 @@ function safeStringify(value: unknown): string {
       return currentValue;
     }
   );
+}
+
+function isLoggingEnabled(envVarName: string, defaultValue: boolean): boolean {
+  const rawValue = process.env[envVarName];
+
+  if (!rawValue) {
+    return defaultValue;
+  }
+
+  return rawValue.toLowerCase() === "true";
 }

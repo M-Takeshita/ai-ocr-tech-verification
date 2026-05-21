@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { runOcr } from "@/lib/ocr";
+import { mergeTokenUsage } from "@/lib/ocr/usage";
 import type {
   BatchOcrApiResponse,
   BatchOcrModelResult,
@@ -73,6 +74,7 @@ function mergePageResults(pageResults: OcrResult[]): OcrResult {
       pageResults.length === 1
         ? pageResults[0].usage
         : pageResults.map((pageResult) => pageResult.usage).filter(Boolean),
+    tokenUsage: mergeTokenUsage(pageResults.map((pageResult) => pageResult.tokenUsage)),
     structuredData:
       pageResults.length === 1
         ? pageResults[0].structuredData
@@ -88,6 +90,28 @@ async function runModelAcrossPages(model: NonNullable<OcrRequestPayload["model"]
   );
 
   return mergePageResults(pageResults);
+}
+
+async function runModelForPayload(
+  model: NonNullable<OcrRequestPayload["model"]>,
+  payload: OcrRequestPayload
+) {
+  if (shouldUseSourceFileForGemini(model, payload)) {
+    return runOcr({
+      model,
+      previewImages: payload.previewPages.map((page) => page.dataUrl),
+      sourceFile: payload.sourceFileDataUrl
+        ? {
+            fileName: payload.fileName,
+            fileType: payload.fileType,
+            dataUrl: payload.sourceFileDataUrl
+          }
+        : undefined
+    });
+  }
+
+  const previewImages = payload.previewPages.map((page) => page.dataUrl);
+  return runModelAcrossPages(model, previewImages);
 }
 
 export async function POST(request: Request) {
@@ -109,7 +133,7 @@ export async function POST(request: Request) {
     const previewImages = payload.previewPages.map((page) => page.dataUrl);
 
     if (payload.mode === "single" && payload.model) {
-      const result = await runModelAcrossPages(payload.model, previewImages);
+      const result = await runModelForPayload(payload.model, payload);
       const response: SingleOcrApiResponse = {
         success: true,
         mode: "single",
@@ -124,7 +148,7 @@ export async function POST(request: Request) {
     const settledResults = await Promise.allSettled(
       models.map(async (model) => ({
         model,
-        result: await runModelAcrossPages(model, previewImages)
+        result: await runModelForPayload(model, payload)
       }))
     );
 
@@ -175,4 +199,22 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
+}
+
+function shouldUseSourceFileForGemini(model: OcrRequestPayload["model"], payload: OcrRequestPayload): boolean {
+  if (model !== "gemini" && model !== "gemini3") {
+    return false;
+  }
+
+  if (!payload.sourceFileDataUrl) {
+    return false;
+  }
+
+  if (payload.fileType !== "application/pdf") {
+    return true;
+  }
+
+  const selectedCount = payload.selectedPageNumbers?.length ?? payload.previewPages.length;
+  const totalCount = payload.totalPageCount ?? payload.previewPages.length;
+  return selectedCount === totalCount;
 }

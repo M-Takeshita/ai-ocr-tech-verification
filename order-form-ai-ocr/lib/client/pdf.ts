@@ -5,6 +5,8 @@ import type { OcrPreviewPage } from "@/types/ocr";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
+const PDF_PREVIEW_SCALE = 3;
+
 export async function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -37,7 +39,7 @@ export async function createPreviewPages(file: File): Promise<OcrPreviewPage[]> 
 
   for (let pageIndex = 1; pageIndex <= pdf.numPages; pageIndex += 1) {
     const page = await pdf.getPage(pageIndex);
-    const viewport = page.getViewport({ scale: 1.5 });
+    const viewport = page.getViewport({ scale: PDF_PREVIEW_SCALE });
     const canvas = document.createElement("canvas");
     const context = canvas.getContext("2d");
 

@@ -2,6 +2,7 @@ import OpenAI from "openai";
 import { createProviderError } from "@/lib/ocr/control";
 import { logOcrError, logOcrRequest, logOcrResponse } from "@/lib/ocr/log";
 import { parseOcrJson } from "@/lib/ocr/shared";
+import { normalizeOpenAiTokenUsage } from "@/lib/ocr/usage";
 import type { OcrResult } from "@/types/ocr";
 
 export async function runOpenAiOcr(params: {
@@ -47,7 +48,14 @@ export async function runOpenAiOcr(params: {
       requestPayload
     ) as OpenAI.Responses.Response;
     logOcrResponse("openai", response);
-    return parseOcrJson(response.output_text);
+    return {
+      ...parseOcrJson(response.output_text),
+      provider: "openai",
+      model,
+      rawResponse: response,
+      usage: response.usage,
+      tokenUsage: normalizeOpenAiTokenUsage(response.usage)
+    };
   } catch (error) {
     logOcrError("openai", error);
     throw createProviderError({

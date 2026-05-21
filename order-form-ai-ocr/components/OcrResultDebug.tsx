@@ -92,6 +92,40 @@ export function OcrResultDebug({ result, hideRawResponse = false }: Props) {
       {result.usage ? (
         <div>
           <p className="text-sm font-medium text-slate-700">Usage</p>
+          {result.tokenUsage ? (
+            <div className="mt-2 grid gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+              <div className="grid grid-cols-[160px_1fr] gap-3">
+                <span className="font-medium">Input Tokens</span>
+                <span>{result.tokenUsage.inputTokens.toLocaleString()}</span>
+              </div>
+              <div className="grid grid-cols-[160px_1fr] gap-3">
+                <span className="font-medium">Output Tokens</span>
+                <span>{result.tokenUsage.outputTokens.toLocaleString()}</span>
+              </div>
+              <div className="grid grid-cols-[160px_1fr] gap-3">
+                <span className="font-medium">Total Tokens</span>
+                <span>{result.tokenUsage.totalTokens.toLocaleString()}</span>
+              </div>
+              {typeof result.tokenUsage.imageTokens === "number" ? (
+                <div className="grid grid-cols-[160px_1fr] gap-3">
+                  <span className="font-medium">Image Tokens</span>
+                  <span>{result.tokenUsage.imageTokens.toLocaleString()}</span>
+                </div>
+              ) : null}
+              {typeof result.tokenUsage.cachedTokens === "number" ? (
+                <div className="grid grid-cols-[160px_1fr] gap-3">
+                  <span className="font-medium">Cached Tokens</span>
+                  <span>{result.tokenUsage.cachedTokens.toLocaleString()}</span>
+                </div>
+              ) : null}
+              {typeof result.tokenUsage.reasoningTokens === "number" ? (
+                <div className="grid grid-cols-[160px_1fr] gap-3">
+                  <span className="font-medium">Reasoning Tokens</span>
+                  <span>{result.tokenUsage.reasoningTokens.toLocaleString()}</span>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
           <pre className="mt-2 overflow-x-auto rounded-2xl bg-slate-950 p-4 text-sm text-slate-100">
             {JSON.stringify(result.usage, null, 2)}
           </pre>

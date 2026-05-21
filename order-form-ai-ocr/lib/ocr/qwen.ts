@@ -1,6 +1,7 @@
 import OpenAI from "openai";
 import { createProviderError } from "@/lib/ocr/control";
 import { logOcrError, logOcrRequest, logOcrResponse } from "@/lib/ocr/log";
+import { normalizeQwenTokenUsage } from "@/lib/ocr/usage";
 import type { OcrExtractedFields, OcrResult, OcrTable, StructuredRow } from "@/types/ocr";
 
 export async function runQwenOcr(params: {
@@ -137,6 +138,7 @@ function normalizeQwenResponse(params: {
       warnings,
       rawResponse: params.rawResponse,
       usage: params.usage,
+      tokenUsage: normalizeQwenTokenUsage(params.usage),
       structured: tables.find((table) => table.rows?.length)?.rows
         ? {
             rows: tables.find((table) => table.rows?.length)?.rows || []
@@ -158,6 +160,7 @@ function normalizeQwenResponse(params: {
       warnings: buildWarnings(stripped, {}, params.usage),
       rawResponse: params.rawResponse,
       usage: params.usage,
+      tokenUsage: normalizeQwenTokenUsage(params.usage),
       structured: null
     };
   }
