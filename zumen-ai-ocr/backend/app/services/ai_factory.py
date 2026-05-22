@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from app.config import get_settings
 from app.services.ai.base import BaseAIClient
 from app.services.ai.claude_client import ClaudeClient

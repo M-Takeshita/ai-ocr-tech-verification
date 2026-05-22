@@ -7,6 +7,21 @@
 - `backend/`: FastAPI, SQLAlchemy, Alembic, PostgreSQL 向け API
 - `frontend/`: Next.js, React, TypeScript, Tailwind CSS の UI
 
+## Docker 起動
+
+```bash
+cp .env.docker.example .env
+docker compose up --build
+```
+
+起動先:
+
+- Frontend: `http://localhost:3000`
+- Backend API: `http://localhost:8000`
+- PostgreSQL: `localhost:5432`
+
+Docker 構成ではバックエンド起動時に自動で `alembic upgrade head` を実行します。
+
 ## バックエンド起動
 
 ```bash
@@ -44,3 +59,4 @@ npm run dev
 
 - AI クライアントは PoC 向けの共通抽象層を用意しており、現在はヒューリスティック実装で JSON を返します。
 - 実際の Gemini / OpenAI / Claude API 呼び出しは、各クライアント差し替えで拡張できます。
+- ローカルの `backend/.env` で `localhost` を使う設定と、Docker 内の `db` ホスト名を使う設定は分けています。Docker 利用時はルートの `.env` を使ってください。

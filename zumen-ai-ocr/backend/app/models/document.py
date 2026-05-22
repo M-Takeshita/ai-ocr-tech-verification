@@ -1,4 +1,7 @@
+from __future__ import annotations
+
 import uuid
+from typing import Optional
 
 from sqlalchemy import ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB, UUID
@@ -28,7 +31,7 @@ class DocumentPage(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     document_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("documents.id"), nullable=False)
     page_number: Mapped[int] = mapped_column(Integer, nullable=False)
     image_path: Mapped[str] = mapped_column(Text(), nullable=False)
-    extracted_text: Mapped[str | None] = mapped_column(Text())
-    layout_json: Mapped[dict | None] = mapped_column(JSONB)
+    extracted_text: Mapped[Optional[str]] = mapped_column(Text())
+    layout_json: Mapped[Optional[dict]] = mapped_column(JSONB)
 
     document = relationship("Document", back_populates="pages")

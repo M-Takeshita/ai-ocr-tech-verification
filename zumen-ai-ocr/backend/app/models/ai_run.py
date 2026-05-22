@@ -1,4 +1,7 @@
+from __future__ import annotations
+
 from decimal import Decimal
+from typing import Optional
 
 from sqlalchemy import Integer, Numeric, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
@@ -8,18 +11,17 @@ from app.database import Base
 from app.models.common import TimestampMixin, UUIDPrimaryKeyMixin
 
 
-class AIRun(UUIDPrimaryKeyMixin, Base):
+class AIRun(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "ai_runs"
 
     provider: Mapped[str] = mapped_column(String(32), nullable=False)
     model: Mapped[str] = mapped_column(String(128), nullable=False)
     task_type: Mapped[str] = mapped_column(String(64), nullable=False)
-    input_json: Mapped[dict | None] = mapped_column(JSONB)
-    output_json: Mapped[dict | None] = mapped_column(JSONB)
+    input_json: Mapped[Optional[dict]] = mapped_column(JSONB)
+    output_json: Mapped[Optional[dict]] = mapped_column(JSONB)
     prompt_text: Mapped[str] = mapped_column(Text(), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="queued")
-    error_message: Mapped[str | None] = mapped_column(Text())
-    latency_ms: Mapped[int | None] = mapped_column(Integer)
-    token_usage_json: Mapped[dict | None] = mapped_column(JSONB)
-    estimated_cost: Mapped[Decimal | None] = mapped_column(Numeric(10, 4))
-    created_at = TimestampMixin.created_at
+    error_message: Mapped[Optional[str]] = mapped_column(Text())
+    latency_ms: Mapped[Optional[int]] = mapped_column(Integer)
+    token_usage_json: Mapped[Optional[dict]] = mapped_column(JSONB)
+    estimated_cost: Mapped[Optional[Decimal]] = mapped_column(Numeric(10, 4))

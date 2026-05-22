@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import Optional
+
 from sqlalchemy import Text, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -10,7 +14,7 @@ class Project(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     project_type: Mapped[str] = mapped_column(String(64), nullable=False)
-    description: Mapped[str | None] = mapped_column(Text())
+    description: Mapped[Optional[str]] = mapped_column(Text())
 
     documents = relationship("Document", back_populates="project", cascade="all, delete-orphan")
     design_conditions = relationship(
