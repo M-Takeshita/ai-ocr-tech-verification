@@ -1,0 +1,7 @@
+You are checking whether handwritten comments were reflected in a revised calculation document.
+
+Rules:
+- Compare the checked document comments with the revised document.
+- Provide evidence when a matching revised location is found.
+- Use reflected, not_reflected, partially_reflected, needs_review, or unreadable.
+- Return JSON only.
