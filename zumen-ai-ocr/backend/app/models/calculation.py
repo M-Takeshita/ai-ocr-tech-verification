@@ -9,10 +9,10 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
-from app.models.common import TimestampMixin, UUIDPrimaryKeyMixin
+from app.models.common import CreatedAtMixin, UUIDPrimaryKeyMixin
 
 
-class CalculationComment(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+class CalculationComment(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     __tablename__ = "calculation_comments"
 
     checked_document_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("documents.id"), nullable=False)
@@ -28,7 +28,7 @@ class CalculationComment(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     expected_change: Mapped[Optional[str]] = mapped_column(Text())
     confidence: Mapped[Optional[Decimal]] = mapped_column(Numeric(5, 4))
 
-class CalculationCheckResult(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+class CalculationCheckResult(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     __tablename__ = "calculation_check_results"
 
     comment_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("calculation_comments.id"), nullable=False)

@@ -44,7 +44,13 @@ export function CalculationWorkbench({ projects }: { projects: Project[] }) {
     if (!checkedDocumentId) return;
     startTransition(() => {
       void (async () => {
-        setComments(await api.extractComments({ checked_document_id: checkedDocumentId, provider: commentProvider }));
+        setComments(
+          await api.extractComments({
+            checked_document_id: checkedDocumentId,
+            revised_document_id: revisedDocumentId || undefined,
+            provider: commentProvider,
+          }),
+        );
       })();
     });
   }
@@ -74,17 +80,33 @@ export function CalculationWorkbench({ projects }: { projects: Project[] }) {
             <span className="mb-2 block">チェック後計算書</span>
             <Input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={(event) => uploadCalculation("checked_calc", event.target.files?.[0] ?? null)} />
           </label>
-          <div className="text-xs text-slate-500">{checkedDocumentId || "未登録"}</div>
+          <div className="text-xs text-slate-500">
+            {checkedDocumentId ? (
+              <a className="text-accent underline" href={api.getDocumentOcrTextUrl(checkedDocumentId)} target="_blank" rel="noreferrer">
+                {checkedDocumentId}
+              </a>
+            ) : (
+              "未登録"
+            )}
+          </div>
           <label className="block text-sm">
             <span className="mb-2 block">修正後計算書</span>
             <Input type="file" accept=".pdf,.png,.jpg,.jpeg" onChange={(event) => uploadCalculation("revised_calc", event.target.files?.[0] ?? null)} />
           </label>
-          <div className="text-xs text-slate-500">{revisedDocumentId || "未登録"}</div>
+          <div className="text-xs text-slate-500">
+            {revisedDocumentId ? (
+              <a className="text-accent underline" href={api.getDocumentOcrTextUrl(revisedDocumentId)} target="_blank" rel="noreferrer">
+                {revisedDocumentId}
+              </a>
+            ) : (
+              "未登録"
+            )}
+          </div>
         </div>
         <div className="space-y-4">
           <div className="font-semibold">AI選択</div>
           <div>
-            <div className="mb-2 text-sm">手書き指摘抽出AI</div>
+            <div className="mb-2 text-sm">OCR読取AI</div>
             <Select value={commentProvider} onChange={(event) => setCommentProvider(event.target.value as Provider)}>
               {providers.map((item) => <option key={item}>{item}</option>)}
             </Select>
@@ -105,7 +127,7 @@ export function CalculationWorkbench({ projects }: { projects: Project[] }) {
       </Card>
 
       <Card>
-        <div className="mb-4 font-semibold">手書き指摘一覧</div>
+        <div className="mb-4 font-semibold">OCR差分候補一覧</div>
         <div className="overflow-x-auto">
           <table className="min-w-full text-left text-sm">
             <thead>

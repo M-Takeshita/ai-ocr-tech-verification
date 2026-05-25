@@ -8,10 +8,10 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
-from app.models.common import TimestampMixin, UUIDPrimaryKeyMixin
+from app.models.common import CreatedAtMixin, UUIDPrimaryKeyMixin
 
 
-class Feedback(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+class Feedback(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     __tablename__ = "feedbacks"
 
     target_type: Mapped[str] = mapped_column(String(64), nullable=False)

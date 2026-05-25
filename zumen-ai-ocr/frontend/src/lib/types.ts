@@ -33,12 +33,15 @@ export type SimilarityResult = {
   id: string;
   target_project_id: string;
   candidate_project_id: string;
+  candidate_project_name?: string | null;
   score: string;
   rank: number;
   score_breakdown?: Record<string, number> | null;
   reason?: string | null;
   differences?: Record<string, unknown> | null;
   recommendation?: string | null;
+  approved_drawing_document_id?: string | null;
+  approved_drawing_file_name?: string | null;
 };
 
 export type CalculationComment = {

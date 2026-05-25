@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 class CommentExtractRequest(BaseModel):
     checked_document_id: uuid.UUID
+    revised_document_id: uuid.UUID | None = None
     provider: str
     model: str | None = None
 

@@ -26,10 +26,15 @@ class ExtractionService:
 
         for project in projects:
             pages = []
-            for document in project.documents:
+            sorted_documents = sorted(
+                project.documents,
+                key=lambda document: self._document_priority(document.document_type),
+            )
+            for document in sorted_documents:
                 pages.extend(
                     {
                         "document_id": str(document.id),
+                        "document_type": document.document_type,
                         "page_number": page.page_number,
                         "extracted_text": page.extracted_text or "",
                         "image_path": page.image_path,
@@ -56,10 +61,17 @@ class ExtractionService:
                     estimated_cost=response.get("estimated_cost"),
                 )
                 db.execute(delete(ExtractedDesignCondition).where(ExtractedDesignCondition.project_id == project.id))
+                special_notes = self._raw_value(payload, "special_notes") or {}
+                extracted_gate_name = payload.get("gate_name")
+                if extracted_gate_name and extracted_gate_name != project.name:
+                    special_notes = {
+                        **special_notes,
+                        "extracted_gate_name": extracted_gate_name,
+                    }
                 record = ExtractedDesignCondition(
                     project_id=project.id,
                     ai_run_id=run.id,
-                    gate_name=payload.get("gate_name") or project.name,
+                    gate_name=project.name,
                     gate_type=self._value(payload, "gate_type"),
                     width_mm=self._decimal_value(payload, "width_mm"),
                     height_mm=self._decimal_value(payload, "height_mm"),
@@ -73,7 +85,7 @@ class ExtractionService:
                     load_condition=self._value(payload, "load_condition"),
                     installation_type=self._value(payload, "installation_type"),
                     paint_spec=self._value(payload, "paint_spec"),
-                    special_notes=self._raw_value(payload, "special_notes"),
+                    special_notes=special_notes,
                     evidence_json=self._evidence_json(payload),
                     confidence=Decimal(str(self._average_confidence(payload))),
                 )
@@ -130,3 +142,13 @@ class ExtractionService:
             if isinstance(value, dict) and "confidence" in value
         ]
         return sum(confidences) / len(confidences) if confidences else 0
+
+    @staticmethod
+    def _document_priority(document_type: str) -> int:
+        priorities = {
+            "order_drawing": 0,
+            "drawing": 0,
+            "specification": 1,
+            "approved_drawing": 2,
+        }
+        return priorities.get(document_type, 99)

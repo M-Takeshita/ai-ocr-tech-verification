@@ -35,7 +35,13 @@ def extract_design_conditions(payload: DesignConditionExtractRequest, db: Sessio
 
 @router.post("/extract-handwritten-comments", response_model=list[CalculationCommentRead])
 def extract_handwritten_comments(payload: CommentExtractRequest, db: Session = Depends(get_db)):
-    return calc_service.extract_comments(db, payload.checked_document_id, payload.provider, payload.model)
+    return calc_service.extract_comments(
+        db,
+        payload.checked_document_id,
+        payload.provider,
+        payload.model,
+        revised_document_id=payload.revised_document_id,
+    )
 
 
 @router.post("/check-comment-reflection", response_model=list[CalculationCheckResultRead])

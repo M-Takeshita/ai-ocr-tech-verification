@@ -9,10 +9,10 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
-from app.models.common import TimestampMixin, UUIDPrimaryKeyMixin
+from app.models.common import CreatedAtMixin, UUIDPrimaryKeyMixin
 
 
-class SimilarityResult(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+class SimilarityResult(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     __tablename__ = "similarity_results"
 
     target_project_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("projects.id"), nullable=False)

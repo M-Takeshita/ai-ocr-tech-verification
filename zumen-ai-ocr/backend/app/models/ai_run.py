@@ -8,10 +8,10 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
-from app.models.common import TimestampMixin, UUIDPrimaryKeyMixin
+from app.models.common import CreatedAtMixin, UUIDPrimaryKeyMixin
 
 
-class AIRun(UUIDPrimaryKeyMixin, TimestampMixin, Base):
+class AIRun(UUIDPrimaryKeyMixin, CreatedAtMixin, Base):
     __tablename__ = "ai_runs"
 
     provider: Mapped[str] = mapped_column(String(32), nullable=False)

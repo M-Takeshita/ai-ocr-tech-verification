@@ -2,6 +2,8 @@ from pathlib import Path
 
 import fitz
 
+from app.services.ocr_service import OCRService
+
 
 class PDFService:
     @staticmethod
@@ -13,12 +15,13 @@ class PDFService:
             pixmap = page.get_pixmap(matrix=fitz.Matrix(2, 2))
             image_path = output_dir / f"page_{index}.png"
             pixmap.save(image_path)
+            extracted_text, layout_json = OCRService.extract_from_image(image_path)
             pages.append(
                 {
                     "page_number": index,
                     "image_path": str(image_path),
-                    "extracted_text": page.get_text("text"),
-                    "layout_json": page.get_text("dict"),
+                    "extracted_text": extracted_text,
+                    "layout_json": layout_json,
                 }
             )
         return pages

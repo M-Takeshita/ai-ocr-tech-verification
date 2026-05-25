@@ -24,6 +24,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  baseUrl: API_BASE,
   listProjects: () => request<Project[]>("/projects"),
   createProject: (payload: { name: string; project_type: string; description?: string }) =>
     request<Project>("/projects", {
@@ -55,7 +56,7 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
-  extractComments: (payload: { checked_document_id: string; provider: string; model?: string }) =>
+  extractComments: (payload: { checked_document_id: string; revised_document_id?: string; provider: string; model?: string }) =>
     request<CalculationComment[]>("/ai/extract-handwritten-comments", {
       method: "POST",
       body: JSON.stringify(payload),
@@ -65,4 +66,5 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  getDocumentOcrTextUrl: (documentId: string) => `${API_BASE}/documents/${documentId}/ocr-text`,
 };
