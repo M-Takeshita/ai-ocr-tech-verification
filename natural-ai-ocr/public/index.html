@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Natural AI OCR</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero">
+        <p class="eyebrow">Simple Multi-Model OCR</p>
+        <h1>PDF / 画像を AI-OCR する</h1>
+        <p class="lede">
+          ファイルをドロップして、使う AI を選び、OCR を実行します。
+        </p>
+      </section>
+
+      <section class="panel">
+        <div id="dropzone" class="dropzone" tabindex="0" aria-label="ファイルアップロード">
+          <input id="fileInput" class="visually-hidden" type="file" accept=".pdf,image/png,image/jpeg,image/webp,image/gif" />
+          <div class="dropzone-copy">
+            <p class="dropzone-title">PDF または画像をドラッグ&ドロップ</p>
+            <p class="dropzone-subtitle">またはクリックしてファイルを選択</p>
+          </div>
+          <div id="fileMeta" class="file-meta empty">ファイル未選択</div>
+        </div>
+
+        <div class="controls">
+          <label class="field">
+            <span>AI モデル</span>
+            <select id="providerSelect"></select>
+          </label>
+          <button id="runButton" class="run-button" type="button">AI-OCR実行</button>
+        </div>
+
+        <div id="providerInfo" class="provider-info"></div>
+        <div id="status" class="status">待機中</div>
+      </section>
+
+      <section class="panel result-panel">
+        <div class="result-header">
+          <h2>返却結果</h2>
+          <button id="copyButton" class="ghost-button" type="button">コピー</button>
+        </div>
+        <pre id="result" class="result">ここにOCR結果が表示されます。</pre>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
